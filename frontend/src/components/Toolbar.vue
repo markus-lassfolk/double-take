@@ -247,12 +247,14 @@ export default {
 }
 
 .navigation {
+  // Fix: Always allow pointer events to prevent clickability issues
+  // The original code had pointer-events: none by default, which caused
+  // navigation to be unclickable if the .show class wasn't added in time
+  pointer-events: auto;
   opacity: 0;
-  pointer-events: none;
 
   &.show {
     opacity: 1;
-    pointer-events: auto;
   }
 }
 
