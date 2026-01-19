@@ -256,7 +256,7 @@ module.exports.recognize = (data) => {
           retain: true,
           message: JSON.stringify({
             name: `${match.name}`,
-            object_id: `double_take_${name}`,
+            default_entity_id: `device_tracker.double_take_${name}`,
             icon: 'mdi:account',
             state_topic: `${MQTT.TOPICS.HOMEASSISTANT}/device_tracker/double-take/${topic}/state`,
             unique_id: `double_take_tracker_${name}`,
@@ -282,7 +282,7 @@ module.exports.recognize = (data) => {
           retain: true,
           message: JSON.stringify({
             name: `${match.name}`,
-            object_id: `double_take_${name}`,
+            default_entity_id: `sensor.double_take_${name}`,
             icon: 'mdi:account',
             value_template: '{{ value_json.camera }}',
             state_topic: `${MQTT.TOPICS.HOMEASSISTANT}/sensor/double-take/${topic}/state`,

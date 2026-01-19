@@ -183,7 +183,17 @@ module.exports.start = async (req, res) => {
     recognize.save.latest(camera, best, misses, unknowns[0]);
     mqtt.recognize(output);
     notify.publish(output, camera, results);
-    if (event.type === 'frigate') frigate.subLabel(event.topic, id, best);
+    // CHANGED: Also send sub_labels for snapshot-based matches (type: 'mqtt' or 'snapshot')
+    // This allows Double-Take to update Frigate sub_labels even when processing snapshots
+    if (event.type === 'frigate') {
+      frigate.subLabel(event.topic, id, best);
+    } else if ((event.type === 'mqtt' || event.type === 'snapshot') && best.length > 0 && camera) {
+      // For snapshot-based matches, query Frigate API to find the matching event ID
+      // Then send sub_label update to that event
+      frigate.subLabelForSnapshot(camera, best).catch(err => {
+        console.verbose(`Could not send sub_label for snapshot match: ${err.message}`);
+      });
+    }
     if (output.matches.length) IDS.push(id);
     if (results.length) emit('recognize', true);
     res.send(output);

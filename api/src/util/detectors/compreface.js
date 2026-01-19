@@ -67,12 +67,34 @@ module.exports.remove = ({ name }) => {
 };
 
 module.exports.normalize = ({ camera, data }) => {
-  if (!data.result) {
-    if (data.code === 28) return [];
-    throw new Error(data.message);
+  // Handle axios response object (data might be response.data)
+  const responseData = data.data || data;
+  
+  // Check if this is an error response
+  if (!responseData.result) {
+    // Code 28 = no faces found (return empty array)
+    if (responseData.code === 28) return [];
+    
+    // Handle "No face found" errors gracefully
+    const message = responseData.message || responseData.error || '';
+    if (message && (message.includes('No face') || message.includes('no face') || message.includes('No face is found'))) {
+      return [];
+    }
+    
+    // Handle HTTP error status codes
+    if (data.status === 400 || responseData.status === 400) {
+      // 400 usually means "no face found" or bad request
+      return [];
+    }
+    
+    // For other errors, throw with actual message
+    const errorMessage = responseData.message || responseData.error || data.message || data.error || 'Something went wrong, please try again';
+    throw new Error(errorMessage);
   }
+  
+  // Use responseData for processing
   const { MATCH, UNKNOWN } = config.detect(camera);
-  const normalized = data.result.flatMap((obj) => {
+  const normalized = responseData.result.flatMap((obj) => {
     const [face] = obj.subjects;
     const confidence = face ? parseFloat((face.similarity * 100).toFixed(2)) : 0;
     const { box } = obj;
